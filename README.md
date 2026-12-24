@@ -1,6 +1,6 @@
 ## Elan 04f3:0c00 Fingerprint Sensor - Complete Ubuntu Setup Guide
 
-This guide provides the complete, step-by-step process to compile, install, and enable the community-developed `elanmoc2` driver for the unsupported Elan Match-on-Chip fingerprint sensor (`04f3:0c00`) on Ubuntu 25.10 and 26.04 LTS. It includes the crucial PAM authentication steps and build-cleanup instructions.
+This guide provides the complete, step-by-step process to compile, install, and enable the community-developed `elanmoc2` driver for the unsupported Elan Match-on-Chip fingerprint sensor (`04f3:0c00`) on Ubuntu 25.10 and 26.04 LTS. It also explains where the fingerprint is used (PAM) and how to clean up the build tools.
 
 ## Prerequisites & Verification
 
@@ -125,22 +125,28 @@ fprintd-enroll -f left-index-finger
 
 ---
 
-## Step 6: Enable Fingerprint Authentication (PAM)
+## Step 6: Choose Where the Fingerprint Is Used (PAM)
 
-This is the critical step to ensure your fingerprint can actually be used at the GNOME login screen and for `sudo` terminal commands.
+**Lock screen and GNOME login: nothing to do.** On Ubuntu, GDM has its own fingerprint service (`/etc/pam.d/gdm-fingerprint`). Once a finger is enrolled, lock the screen (`Super` + `L`), wait a few seconds and touch the sensor. Typing your password still works.
 
-1. Run the Pluggable Authentication Modules (PAM) configuration tool:
+After a restart, prefer your password for the first login: a fingerprint cannot unlock the GNOME keyring, so apps may ask for your password later.
+
+**`sudo` and everything else (optional).** The **Fingerprint authentication** profile in `pam-auth-update` is off by default. Turning it on adds the fingerprint to `/etc/pam.d/common-auth`, which `sudo`, administrator windows and other programs share. Before you enable it, know that:
+
+- the fingerprint is asked for **before** the password, so each prompt can wait up to 10 seconds for a finger before you can type;
+- this also happens when you cannot reach the sensor, for example with the laptop lid closed.
+
+If you still want it:
+
 ```bash
-sudo pam-auth-update
-
+sudo pam-auth-update --enable fprintd
 ```
 
+Keep a second terminal open with `sudo -s` while you test, so that you can undo the change. To go back to password only:
 
-2. A graphical text menu will appear. Use the **Up/Down arrows** to navigate.
-3. Ensure the **Fingerprint authentication** profile has an asterisk **`[*]`** next to it. (Press the `Spacebar` to toggle it on if it is empty).
-4. Press `Tab` to highlight `<Ok>` and press `Enter`.
-
-*You can now lock your screen (`Super` + `L`) or open a new terminal and run a `sudo` command to test the scanner.*
+```bash
+sudo pam-auth-update --disable fprintd
+```
 
 ---
 
