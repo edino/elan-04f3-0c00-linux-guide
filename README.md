@@ -180,7 +180,3 @@ sudo python3 elan_probe.py
 ```
 
 *Note: This performs a calibration check, queries enrolled count, queries metadata for finger indices, and detects partial/dirty presses directly from the hardware.*
-
-```
-
-```
